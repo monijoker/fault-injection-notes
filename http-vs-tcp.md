@@ -1,0 +1,54 @@
+# HTTP vs TCP fault injection
+
+Rough notes. Starting point: Toxiproxy works well for TCP level faults, but a
+lot of the failures I actually care about are HTTP level.
+
+## TCP level (Toxiproxy)
+
+Toxiproxy is a TCP proxy between the app and a dependency. Faults ("toxics")
+are added per proxy:
+
+- `latency` - delay (+ jitter) on the data
+- `bandwidth` - throughput limit
+- `timeout` - stops data, closes the connection after the timeout (never closes with 0)
+- `reset_peer` - closes with RST
+- `slow_close`, `slicer`, `limit_data`
+- disabling the proxy = connection refused
+
+Every toxic has a direction (`upstream` / `downstream`) and a `toxicity`,
+the probability that it applies to a connection.
+
+## Limitations
+
+- Doesn't understand HTTP. No way to return a 503, or a 429 with
+  `Retry-After`. Closest thing is dropping the connection.
+- Can't target one endpoint. If `/payments` and `/health` go to the same
+  upstream through the same proxy, both get the fault.
+- Can't match on headers, so no "only for test traffic" faults.
+- Toxicity is per connection, not per request. With keep-alive and connection
+  pools one unlucky connection carries many requests, so the effective error
+  rate is not the number you set.
+- TLS is opaque to it. Fine for TCP faults, rules out anything based on content.
+- The app has to be pointed at the proxy address. Config change per
+  dependency, awkward in Kubernetes.
+
+## HTTP level
+
+Faults applied by something that parses HTTP: a sidecar proxy, the mesh,
+a middleware inside the app.
+
+- can return a status code, delay or abort a % of *requests*
+- can match on path, method, headers
+- needs to see plain HTTP (terminate TLS or sit inside the mesh)
+
+## Comparison
+
+| | TCP (Toxiproxy) | HTTP level |
+|---|---|---|
+| Latency | yes | yes |
+| Connection reset / refused | yes | sometimes |
+| Status codes (503, 429) | no | yes |
+| Per endpoint | no | yes |
+| Header matching | no | yes |
+| Probability | per connection | per request |
+| Non-HTTP (DB, Redis, Kafka) | yes | no |
