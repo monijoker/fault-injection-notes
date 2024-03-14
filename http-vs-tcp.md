@@ -46,9 +46,14 @@ a middleware inside the app.
 | | TCP (Toxiproxy) | HTTP level |
 |---|---|---|
 | Latency | yes | yes |
-| Connection reset / refused | yes | sometimes |
+| Connection reset / refused | yes | abort, depends on tool |
 | Status codes (503, 429) | no | yes |
 | Per endpoint | no | yes |
 | Header matching | no | yes |
 | Probability | per connection | per request |
 | Non-HTTP (DB, Redis, Kafka) | yes | no |
+| Scoping | per proxy | path / method / header |
+| Built-in expiry | no | depends on tool |
+| Setup | point the app at the proxy | sidecar / mesh / middleware |
+
+See also [scoped rules](scoped-rules.md) and [rule expiry](rule-expiry.md).
