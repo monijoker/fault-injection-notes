@@ -18,6 +18,26 @@ are added per proxy:
 Every toxic has a direction (`upstream` / `downstream`) and a `toxicity`,
 the probability that it applies to a connection.
 
+### Examples
+
+    # proxy in front of redis
+    toxiproxy-cli create -l localhost:26379 -u localhost:6379 redis
+
+    # 1s latency on responses
+    toxiproxy-cli toxic add -t latency -a latency=1000 redis
+
+    # same through the HTTP API, named, only half of the connections
+    curl -s -X POST localhost:8474/proxies/redis/toxics -d '{
+      "name": "slow", "type": "latency", "stream": "downstream",
+      "toxicity": 0.5, "attributes": {"latency": 1000, "jitter": 200}
+    }'
+
+    # remove it again
+    toxiproxy-cli toxic remove -n slow redis
+
+    # remove all toxics, re-enable all proxies
+    curl -s -X POST localhost:8474/reset
+
 ## Limitations
 
 - Doesn't understand HTTP. No way to return a 503, or a 429 with

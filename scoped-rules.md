@@ -33,6 +33,32 @@ header get the fault.
 - needs header propagation through the call chain, otherwise it only works
   one hop deep
 
+Example with Chaos Mesh `HTTPChaos`: abort only `POST /api/charge` requests
+that carry the header, on the payments pods.
+
+```yaml
+apiVersion: chaos-mesh.org/v1alpha1
+kind: HTTPChaos
+metadata:
+  name: payments-abort
+  namespace: chaos-testing
+spec:
+  mode: all
+  selector:
+    namespaces:
+      - shop
+    labelSelectors:
+      app: payments
+  target: Request
+  port: 8080
+  method: POST
+  path: /api/charge
+  request_headers:
+    x-chaos: abort
+  abort: true
+  duration: "5m"
+```
+
 Open questions:
 
 - components that drop unknown headers break the chain silently
