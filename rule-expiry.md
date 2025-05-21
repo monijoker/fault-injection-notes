@@ -1,7 +1,7 @@
 # Rule expiry
 
 Problem: a fault is added for a test and nobody removes it. Next day staging
-is "slow" and someone loses an hour on it.
+is "slow" and someone loses an hour debugging it.
 
 ## Toxiproxy
 

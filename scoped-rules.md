@@ -23,7 +23,7 @@ Scoping keeps the blast radius small.
 - A separate proxy (different port) only used by the test client, e.g.
   `payments` and `payments-chaos` pointing to the same upstream.
 
-## Header based scoping
+## Header-based scoping
 
 Nicest option when the injector speaks HTTP: only requests with a specific
 header get the fault.

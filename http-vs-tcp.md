@@ -1,17 +1,17 @@
 # HTTP vs TCP fault injection
 
-Rough notes. Starting point: Toxiproxy works well for TCP level faults, but a
-lot of the failures I actually care about are HTTP level.
+Starting point: Toxiproxy works well for TCP-level faults, but a
+lot of the failures I actually care about are HTTP-level.
 
 ## TCP level (Toxiproxy)
 
 Toxiproxy is a TCP proxy between the app and a dependency. Faults ("toxics")
 are added per proxy:
 
-- `latency` - delay (+ jitter) on the data
-- `bandwidth` - throughput limit
-- `timeout` - stops data, closes the connection after the timeout (never closes with 0)
-- `reset_peer` - closes with RST
+- `latency`: delay (+ jitter) on the data
+- `bandwidth`: throughput limit
+- `timeout`: stops data, closes the connection after the timeout (never closes with 0)
+- `reset_peer`: closes with RST
 - `slow_close`, `slicer`, `limit_data`
 - disabling the proxy = connection refused
 
